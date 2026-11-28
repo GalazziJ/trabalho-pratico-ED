@@ -11,8 +11,8 @@ Este projeto implementa em C a apuração de um campeonato de futebol de pontos 
 
 ### 1. Clone o repositório
 ```bash
-git clone <link-do-repositorio>
-cd <pasta-do-repositorio>
+git clone (https://github.com/GalazziJ/trabalho-pratico-ED.git)
+cd trabalho-pratico-ED
 ```
 
 ### 2. Compile
