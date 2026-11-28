@@ -1,4 +1,4 @@
-# Fechando o Campeonato - Estruturas de Dados
+# Fechando o Campeonato - Estrutura de Dados
 
 Este projeto implementa em C a apuração de um campeonato de futebol de pontos corridos, com 10 times e 45 partidas. O programa carrega os arquivos `times.csv` e `partidas.csv` em memória usando **listas encadeadas**, atualiza as estatísticas de cada time, monta a tabela de classificação, imprime o resumo do campeonato e grava a tabela no arquivo `classificacao.csv`. A execução vai do início ao fim, sem menu e sem interação com o usuário.
 
