@@ -5,7 +5,7 @@ Este projeto implementa em C a apuração de um campeonato de futebol de pontos 
 ## Integrantes
 
 - Jamille Galazi da Fé - 20252bsi0143
-- Nome do integrante 2 - Matrícula
+- Carlos Eduardo de Carvalho Barbosa - 20252bsi0178
 
 ## Como Executar
 
