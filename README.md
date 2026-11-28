@@ -11,7 +11,7 @@ Este projeto implementa em C a apuração de um campeonato de futebol de pontos 
 
 ### 1. Clone o repositório
 ```bash
-git clone (https://github.com/GalazziJ/trabalho-pratico-ED.git)
+git clone https://github.com/GalazziJ/trabalho-pratico-ED.git
 cd trabalho-pratico-ED
 ```
 
@@ -50,19 +50,22 @@ O `partidas.csv` da raiz do repositório é o do cenário completo. Depois de te
 
 ```
 .
-├── Makefile
-├── README.md
-├── main.c
-├── team.h / team.c
-├── team_list.h / team_list.c
-├── match.h / match.c
-├── match_list.h / match_list.c
-├── times.csv
-├── partidas.csv
-└── testes/
-    ├── partidas_vazio.csv
-    ├── partidas_parcial.csv
-    └── partidas_completo.csv
+├── Makefile                 # compila o projeto e gera o executável campeonato
+├── README.md                # documentação do projeto
+├── .gitignore               # evita versionar o executável e os arquivos gerados
+├── main.c                   # programa principal: carga, apuração, classificação e relatório
+│
+├── team.h / team.c              # TAD Team: um time e suas estatísticas
+├── team_list.h / team_list.c    # TAD TeamList: coleção de times (lista duplamente encadeada)
+├── match.h / match.c            # TAD Match: uma partida
+├── match_list.h / match_list.c  # TAD MatchList: coleção de partidas (lista encadeada)
+│
+├── times.csv                # entrada: os 10 times
+├── partidas.csv             # entrada: as partidas (cenário completo)
+└── testes/                  # cenários de teste
+    ├── partidas_vazio.csv       # campeonato não iniciado
+    ├── partidas_parcial.csv     # campeonato em andamento (20 de 45 partidas)
+    └── partidas_completo.csv    # campeonato encerrado (45 partidas)
 ```
 
 - `main.c`: programa principal, com as quatro etapas (carga, apuração, classificação e relatório).
