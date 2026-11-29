@@ -56,9 +56,9 @@ O `partidas.csv` da raiz do repositório é o do cenário completo. Depois de te
 ├── main.c                   # programa principal: carga, apuração, classificação e relatório
 │
 ├── team.h / team.c              # TAD Team: um time e suas estatísticas
-├── team_list.h / team_list.c    # TAD TeamList: coleção de times (lista duplamente encadeada)
+├── teamList.h / teamList.c      # TAD TeamList: coleção de times (lista duplamente encadeada)
 ├── match.h / match.c            # TAD Match: uma partida
-├── match_list.h / match_list.c  # TAD MatchList: coleção de partidas (lista encadeada)
+├── matchList.h / matchList.c    # TAD MatchList: coleção de partidas (lista encadeada)
 │
 ├── times.csv                # entrada: os 10 times
 ├── partidas.csv             # entrada: as partidas (cenário completo)
@@ -68,10 +68,7 @@ O `partidas.csv` da raiz do repositório é o do cenário completo. Depois de te
     └── partidas_completo.csv    # campeonato encerrado (45 partidas)
 ```
 
-- `main.c`: programa principal, com as quatro etapas (carga, apuração, classificação e relatório).
-- `team.*`, `team_list.*`, `match.*` e `match_list.*`: os quatro TADs do projeto.
-- `times.csv` e `partidas.csv`: arquivos de entrada.
-- `testes/`: os três cenários de teste.
+O executável `campeonato`, os arquivos objeto (`.o`) e o `classificacao.csv` são gerados ao compilar e executar o programa, por isso não ficam no repositório.
 
 ## Principais TADs
 
@@ -121,11 +118,56 @@ struct match {
 
 A partida apenas guarda os dados lidos. Quem atualiza as estatísticas dos times é a apuração.
 
-### 3. TeamList (team_list.h/c)
+### 3. TeamList (teamList.h/c)
 **Objetivo**: Guardar a coleção de times em uma **lista duplamente encadeada**. É usada tanto para os times lidos do arquivo quanto para a lista ordenada da classificação.
 
-### 4. MatchList (match_list.h/c)
+**Estruturas**:
+```c
+struct team_node {
+    Team *team;
+    struct team_node *prev;
+    struct team_node *next;
+};
+
+struct team_list {
+    TeamNode *head;
+    TeamNode *tail;
+    int size;
+};
+```
+
+**Operações principais**:
+- `team_list_create()` – cria uma lista vazia (devolve NULL em falha de memória)
+- `team_list_insert_end(list, t)` – insere um time no final da lista
+- `team_list_insert_sorted(list, t)` – insere um time mantendo a lista na ordem da classificação, seguindo os cinco critérios de desempate
+- `team_list_find_by_id(list, id)` – busca um time pelo ID
+- `team_list_size(list)` – devolve a quantidade de times
+- `team_list_get_first(list)`, `team_list_get_next(node)`, `team_list_get_prev(node)` e `team_node_get_team(node)` – percorrem a lista nos dois sentidos e acessam o time de cada nó
+- `team_list_free(list, free_teams)` – libera os nós e a lista; só libera também os times se `free_teams` for diferente de 0
+
+### 4. MatchList (matchList.h/c)
 **Objetivo**: Guardar a coleção de partidas em uma **lista encadeada**, na mesma ordem em que aparecem no `partidas.csv`.
+
+**Estruturas**:
+```c
+struct match_node {
+    Match *match;
+    struct match_node *next;
+};
+
+struct match_list {
+    MatchNode *head;
+    MatchNode *tail;
+    int size;
+};
+```
+
+**Operações principais**:
+- `match_list_create()` – cria uma lista vazia (devolve NULL em falha de memória)
+- `match_list_insert_end(list, m)` – insere uma partida no final da lista, em tempo constante, graças ao ponteiro `tail`
+- `match_list_size(list)` – devolve a quantidade de partidas
+- `match_list_get_first(list)`, `match_list_get_next(node)` e `match_node_get_match(node)` – percorrem a lista e acessam a partida de cada nó
+- `match_list_free(list)` – libera os nós, as partidas e a lista
 
 ## Principais Decisões de Implementação
 
@@ -136,7 +178,7 @@ O `Team` guarda apenas V, E, D, GM e GS. O saldo de gols e os pontos ganhos são
 Como as structs ficam no `.c`, o restante do programa só acessa times e partidas pelas funções do `.h`. Isso mantém cada módulo com uma responsabilidade clara.
 
 ### Classificação por inserção ordenada
-Em vez de usar um algoritmo de ordenação separado, o programa percorre os times já apurados e insere cada um em uma nova lista, que se mantém ordenada. Os critérios seguem a ordem abaixo, e cada um só é usado quando há empate em todos os anteriores:
+Em vez de usar um algoritmo de ordenação separado, o programa percorre os times já apurados e insere cada um em uma nova lista, com `team_list_insert_sorted`, que a mantém ordenada. A comparação entre dois times fica em uma função auxiliar interna do `teamList.c`. Os critérios seguem a ordem abaixo, e cada um só é usado quando há empate em todos os anteriores:
 
 1. maior número de pontos ganhos (PG);
 2. maior número de vitórias (V);
@@ -145,7 +187,7 @@ Em vez de usar um algoritmo de ordenação separado, o programa percorre os time
 5. menor ID.
 
 ### Mesmos ponteiros nas duas listas
-A lista da classificação guarda os mesmos ponteiros da lista original, e não cópias dos times. Por isso, ao final, os times são liberados uma única vez, evitando a liberação dupla.
+A lista da classificação guarda os mesmos ponteiros da lista original, e não cópias dos times. Por isso, o `team_list_free` recebe a flag `free_teams`: na lista original ela vale 1 e libera os times, e na lista da classificação vale 0 e libera apenas os nós. Assim, cada time é liberado uma única vez, evitando a liberação dupla.
 
 ### Desempates do resumo
 - **Melhor ataque** e **melhor defesa**: em caso de empate, vale o time mais bem classificado.
@@ -155,7 +197,16 @@ A lista da classificação guarda os mesmos ponteiros da lista original, e não 
 O resumo só indica "Campeão" quando as 45 partidas foram disputadas. Antes disso, indica "Líder".
 
 ### Alinhamento de nomes com acento
-O formato `%-15s` do `printf` conta bytes, e não caracteres. Como o "õ" de *ESCorpiões* ocupa 2 bytes, a coluna ficaria desalinhada. Na impressão, o programa compensa essa diferença para manter a tabela alinhada.
+O formato `%-15s` do `printf` conta bytes, e não caracteres. Como o "õ" de *ESCorpiões* ocupa 2 bytes, a coluna ficaria desalinhada. Por isso, o `main.c` imprime o nome e completa com espaços contando apenas os caracteres visíveis (os bytes de continuação do UTF-8 não entram na conta), o que mantém a tabela alinhada.
+
+### Leitura dos arquivos
+A primeira linha de cada CSV é o cabeçalho e é ignorada. A leitura é feita linha a linha, e o nome do time é lido até o fim da linha sem incluir os caracteres `\r` e `\n`, de modo que arquivos salvos no formato do Windows funcionam da mesma forma. Linhas vazias ou incompletas são puladas. Se o `times.csv` ou o `partidas.csv` não puder ser aberto, o programa mostra uma mensagem de erro e termina.
+
+### Partidas com times inexistentes
+Na apuração, uma partida que cita um ID de time que não existe, ou que coloca um time contra ele mesmo, é ignorada com um aviso, para não causar erro de ponteiro nulo nem contar o mesmo time duas vezes.
+
+### Total de partidas
+O total do campeonato não é fixo no código. Ele é calculado a partir do número de times lidos, como `n * (n - 1) / 2`, já que em um turno de pontos corridos cada time enfrenta todos os outros uma vez. Com 10 times, são 45 partidas.
 
 ### Gerenciamento de memória
 Toda a memória alocada com `malloc` é liberada antes do fim do programa. O nome do time é copiado com `strncpy`, e o terminador da string é colocado manualmente, para que um nome muito grande não estoure o vetor.
